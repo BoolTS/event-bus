@@ -1,3 +1,3 @@
-export { EventBus } from "./eventBus.js";
+export { EventBus } from "./eventBus";
 
-export type { TListener, TEventReturn } from "./eventBus.js";
+export type { TListener, TEventReturn } from "./eventBus";

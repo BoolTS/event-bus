@@ -1,6 +1,6 @@
-import { deepWritable } from "../ultils/functions/deepWritable.js";
-import { deepFreeze } from "../ultils/functions/index.js";
-import type { TDeepReadonly, TDeepWritable } from "../ultils/types/index.js";
+import { deepFreeze } from "../ultils/functions";
+import { deepWritable } from "../ultils/functions/deepWritable";
+import type { TDeepReadonly, TDeepWritable } from "../ultils/types";
 
 export type TListener<T extends object> = (args: T) => any;
 export type TEventReturn<T = any> = T;

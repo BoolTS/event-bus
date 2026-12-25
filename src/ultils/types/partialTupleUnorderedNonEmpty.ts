@@ -1,5 +1,5 @@
-import type { TPartialTupleNonEmpty } from "./partialTurpleNonEmpty.js";
-import type { TPermutationTuple } from "./permutationTuple.js";
+import type { TPartialTupleNonEmpty } from "./partialTurpleNonEmpty";
+import type { TPermutationTuple } from "./permutationTuple";
 
 export type TOptionalTupleUnorderedNonEmpty<T extends readonly any[]> =
     TPartialTupleNonEmpty<T> extends infer S

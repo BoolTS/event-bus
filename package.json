@@ -7,6 +7,19 @@
         "@types/bun": "^1.5.0",
         "typescript": "^7.1.2"
     },
+    "exports": {
+        ".": {
+            "import": {
+                "types": "./dist/index.d.ts",
+                "default": "./dist/index.mjs"
+            },
+            "require": {
+                "types": "./dist/index.d.ts",
+                "default": "./dist/index.cjs"
+            }
+        },
+        "./package.json": "./package.json"
+    },
     "files": [
         "./dist",
         "./src"
@@ -21,7 +34,8 @@
         "SDK"
     ],
     "license": "MIT",
-    "main": "./dist/index.js",
+    "main": "./dist/index.cjs",
+    "module": "./dist/index.mjs",
     "name": "@bool-ts/event-bus",
     "private": false,
     "publishConfig": {
@@ -33,7 +47,7 @@
     },
     "scripts": {
         "benchmark": "bun run ./benchmarks/index.ts",
-        "build": "tsc --noEmit && bun run ./app.build.ts && tsc --emitDeclarationOnly",
+        "build": "tsc --noEmit && bun run ./app.build.ts",
         "fmt": "bun fmt \"./**/*.ts\"",
         "test": "bun --hot run __test/index.ts"
     },

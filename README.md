@@ -29,7 +29,7 @@ No runtime dependencies.
 bun add @bool-ts/event-bus
 ```
 
-The package is an ES module, built for Bun.
+The package ships both an ES module (`import`) and a CommonJS build (`require`), with types.
 
 ## Quick start
 
@@ -299,7 +299,7 @@ Version 2 makes the data given to listeners readonly everywhere.
 - **Data is copied.** The state and event data no longer share references with the plain objects you pass in.
 - **Class instances in event data are frozen in place.** Check your `dispatch` calls for live objects.
 - **A listener that throws no longer stops the next ones.**
-- **The package is declared as an ES module** (`"type": "module"`).
+- **Only the package root can be imported.** `dist/index.js` is replaced by `dist/index.mjs` and `dist/index.cjs`, and deep imports such as `@bool-ts/event-bus/dist/...` no longer resolve.
 
 ## Development
 

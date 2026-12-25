@@ -1,4 +1,4 @@
-import type { TDeepReadonly } from "../types/index.js";
+import type { TDeepReadonly } from "../types";
 
 /**
  * Objects known to be frozen all the way down by this module.
