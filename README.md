@@ -222,16 +222,16 @@ export const useCart = () => useSyncExternalStore(subscribe, () => cart.$state);
 | `TState`       | The shape of the state, an object.           |
 | `TEvents`      | A map of event names to the type of the data |
 
-| Member                                         | Access    | Description                                                         |
-| ---------------------------------------------- | --------- | ------------------------------------------------------------------- |
-| `$state`                                       | public    | The current readonly state.                                         |
-| `$writableState`                               | public    | A mutable deep copy of the state.                                   |
-| `subscribe({ listeners })`                     | public    | Listen to state changes. Takes a function or an array of functions. |
-| `unsubscribe({ listeners })`                   | public    | Stop listening. Takes a function or an array of functions.          |
-| `subscribeOnEvent({ eventName, listeners })`   | public    | Listen to an event. Takes one function: call it once per listener.  |
-| `unsubscribeOnEvent({ eventName, listeners })` | public    | Stop listening to an event. Takes one function.                     |
-| `setState(state \| updater)`                   | protected | Replace the state, then call the state listeners.                   |
-| `dispatch({ eventName, data })`                | protected | Call the listeners of an event.                                     |
+| Member                                         | Access    | Description                                                            |
+| ---------------------------------------------- | --------- | ---------------------------------------------------------------------- |
+| `$state`                                       | public    | The current readonly state.                                            |
+| `$writableState`                               | public    | A mutable deep copy of the state.                                      |
+| `subscribe({ listeners })`                     | public    | Listen to state changes. Takes a function or an array of functions.    |
+| `unsubscribe({ listeners })`                   | public    | Stop listening. Takes a function or an array of functions.             |
+| `subscribeOnEvent({ eventName, listeners })`   | public    | Listen to an event. Takes a function or an array of functions.         |
+| `unsubscribeOnEvent({ eventName, listeners })` | public    | Stop listening to an event. Takes a function or an array of functions. |
+| `setState(state \| updater)`                   | protected | Replace the state, then call the state listeners.                      |
+| `dispatch({ eventName, data })`                | protected | Call the listeners of an event.                                        |
 
 ### Types
 
@@ -299,6 +299,7 @@ Version 2 makes the data given to listeners readonly everywhere.
 - **Data is copied.** The state and event data no longer share references with the plain objects you pass in.
 - **Class instances in event data are frozen in place.** Check your `dispatch` calls for live objects.
 - **A listener that throws no longer stops the next ones.**
+- **The package is declared as an ES module** (`"type": "module"`).
 
 ## Development
 

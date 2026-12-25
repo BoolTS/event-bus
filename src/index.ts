@@ -1,3 +1,3 @@
-export { EventBus } from "./providers";
+export { EventBus } from "./providers/index.js";
 
-export type * from "./providers";
+export type * from "./providers/index.js";

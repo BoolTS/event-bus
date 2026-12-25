@@ -37,6 +37,7 @@
         "fmt": "bun fmt \"./**/*.ts\"",
         "test": "bun --hot run __test/index.ts"
     },
+    "type": "module",
     "types": "./dist/index.d.ts",
     "version": "2.0.0"
 }

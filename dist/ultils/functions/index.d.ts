@@ -1,1 +1,1 @@
-export { deepFreeze } from "./deepFreeze";
+export { deepFreeze } from "./deepFreeze.js";

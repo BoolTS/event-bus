@@ -1,4 +1,4 @@
-import type { TDeepWritable } from "../types";
+import type { TDeepWritable } from "../types/index.js";
 
 const typedArraySlice = Object.getPrototypeOf(Uint8Array.prototype).slice;
 

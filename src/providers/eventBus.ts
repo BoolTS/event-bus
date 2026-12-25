@@ -1,6 +1,6 @@
-import { deepFreeze } from "../ultils/functions";
-import { deepWritable } from "../ultils/functions/deepWritable";
-import type { TDeepReadonly, TDeepWritable } from "../ultils/types";
+import { deepWritable } from "../ultils/functions/deepWritable.js";
+import { deepFreeze } from "../ultils/functions/index.js";
+import type { TDeepReadonly, TDeepWritable } from "../ultils/types/index.js";
 
 export type TListener<T extends object> = (args: T) => any;
 export type TEventReturn<T = any> = T;
@@ -116,16 +116,9 @@ export class EventBus<
     public subscribeOnEvent<TEventName extends keyof TEvents>(
         args: Required<{
             eventName: TEventName;
-            listeners: (
-                args: TDeepReadonly<TEvents[TEventName]>
-            ) =>
-                | any
-                | Promise<any>
-                | Array<
-                      (
-                          args: TDeepReadonly<TEvents[TEventName]>
-                      ) => any | Promise<any>
-                  >;
+            listeners:
+                | ((args: TDeepReadonly<TEvents[TEventName]>) => any)
+                | Array<(args: TDeepReadonly<TEvents[TEventName]>) => any>;
         }>
     ) {
         const { eventName, listeners } = args;
@@ -169,16 +162,9 @@ export class EventBus<
     public unsubscribeOnEvent<TEventName extends keyof TEvents>(
         args: Required<{
             eventName: TEventName;
-            listeners: (
-                args: TDeepReadonly<TEvents[TEventName]>
-            ) =>
-                | any
-                | Promise<any>
-                | Array<
-                      (
-                          args: TDeepReadonly<TEvents[TEventName]>
-                      ) => any | Promise<any>
-                  >;
+            listeners:
+                | ((args: TDeepReadonly<TEvents[TEventName]>) => any)
+                | Array<(args: TDeepReadonly<TEvents[TEventName]>) => any>;
         }>
     ) {
         const { eventName, listeners } = args;

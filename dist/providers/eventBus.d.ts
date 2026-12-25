@@ -1,4 +1,4 @@
-import type { TDeepReadonly, TDeepWritable } from "../ultils/types";
+import type { TDeepReadonly, TDeepWritable } from "../ultils/types/index.js";
 export type TListener<T extends object> = (args: T) => any;
 export type TEventReturn<T = any> = T;
 /**
@@ -30,7 +30,7 @@ export declare class EventBus<TState extends {}, TEvents extends {
      */
     subscribeOnEvent<TEventName extends keyof TEvents>(args: Required<{
         eventName: TEventName;
-        listeners: (args: TDeepReadonly<TEvents[TEventName]>) => any | Promise<any> | Array<(args: TDeepReadonly<TEvents[TEventName]>) => any | Promise<any>>;
+        listeners: ((args: TDeepReadonly<TEvents[TEventName]>) => any) | Array<(args: TDeepReadonly<TEvents[TEventName]>) => any>;
     }>): void;
     /**
      * Subcribe on customize event
@@ -38,7 +38,7 @@ export declare class EventBus<TState extends {}, TEvents extends {
      */
     unsubscribeOnEvent<TEventName extends keyof TEvents>(args: Required<{
         eventName: TEventName;
-        listeners: (args: TDeepReadonly<TEvents[TEventName]>) => any | Promise<any> | Array<(args: TDeepReadonly<TEvents[TEventName]>) => any | Promise<any>>;
+        listeners: ((args: TDeepReadonly<TEvents[TEventName]>) => any) | Array<(args: TDeepReadonly<TEvents[TEventName]>) => any>;
     }>): void;
     /**
      * Update state and emit new state changes to listening React component(s)
