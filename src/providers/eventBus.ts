@@ -1,7 +1,6 @@
-import type { TDeepReadonly, TDeepWritable } from "../ultils/types";
-
 import { deepFreeze } from "../ultils/functions";
 import { deepWritable } from "../ultils/functions/deepWritable";
+import type { TDeepReadonly, TDeepWritable } from "../ultils/types";
 
 export type TListener<T extends object> = (args: T) => any;
 export type TEventReturn<T = any> = T;
@@ -19,11 +18,15 @@ export class EventBus<
     >();
 
     private readonly _eventListeners: Partial<{
-        [key in keyof TEvents]: Map<(args: TEvents[key]) => any, undefined>;
+        [key in keyof TEvents]: Map<
+            (args: TDeepReadonly<TEvents[key]>) => any,
+            undefined
+        >;
     }> = Object();
 
     #readonlyState: TDeepReadonly<TState> = deepFreeze<TState>(Object());
-    #writableState: TDeepWritable<TState> = deepWritable<TState>(Object());
+    /** Created on first read of `$writableState`, dropped on every `setState` */
+    #writableState: TDeepWritable<TState> | undefined;
 
     /**
      * Subcribe station by listener(s)
@@ -114,11 +117,15 @@ export class EventBus<
         args: Required<{
             eventName: TEventName;
             listeners: (
-                args: TEvents[TEventName]
+                args: TDeepReadonly<TEvents[TEventName]>
             ) =>
                 | any
                 | Promise<any>
-                | Array<(args: TEvents[TEventName]) => any | Promise<any>>;
+                | Array<
+                      (
+                          args: TDeepReadonly<TEvents[TEventName]>
+                      ) => any | Promise<any>
+                  >;
         }>
     ) {
         const { eventName, listeners } = args;
@@ -163,11 +170,15 @@ export class EventBus<
         args: Required<{
             eventName: TEventName;
             listeners: (
-                args: TEvents[TEventName]
+                args: TDeepReadonly<TEvents[TEventName]>
             ) =>
                 | any
                 | Promise<any>
-                | Array<(args: TEvents[TEventName]) => any | Promise<any>>;
+                | Array<
+                      (
+                          args: TDeepReadonly<TEvents[TEventName]>
+                      ) => any | Promise<any>
+                  >;
         }>
     ) {
         const { eventName, listeners } = args;
@@ -196,64 +207,70 @@ export class EventBus<
 
     /**
      * Update state and emit new state changes to listening React component(s)
+     *
+     * The updater receives the current readonly state: return a new object and
+     * reuse unchanged branches, they are kept without being copied again.
      * @param args
      */
     protected setState(
-        args: ((args: TDeepWritable<TState>) => TState) | TState
+        args:
+            | ((args: TDeepReadonly<TState>) => TState | TDeepReadonly<TState>)
+            | TState
+            | TDeepReadonly<TState>
     ) {
-        const temporaryState = {
-            ...(args instanceof Function ? args(this.#writableState) : args)
-        };
+        const newState = {
+            ...(args instanceof Function ? args(this.#readonlyState) : args)
+        } as TState;
 
-        this.#writableState = deepWritable(temporaryState);
-        this.#readonlyState = deepFreeze(temporaryState);
+        this.#readonlyState = deepFreeze<TState>(newState);
+        this.#writableState = undefined;
 
-        try {
-            if (this._listeners.size < 1) {
-                return;
-            }
-
-            const entries = this._listeners.entries();
-            const keys: TListener<TDeepReadonly<TState>>[] = [];
-
-            for (const [key] of entries) {
-                keys.push(key);
-            }
-
-            Promise.allSettled(keys.map((key) => key(this.#readonlyState)));
-        } catch (error) {
-            console.error(error);
+        for (const listener of [...this._listeners.keys()]) {
+            // Read the state on each turn, a listener may have updated it
+            this.#callListener(listener, this.#readonlyState);
         }
     }
 
     /**
-     *
+     * Emit an event, all listeners share one deeply readonly version of the data
      * @param args
-     * @returns
      */
     protected dispatch<TEventName extends keyof TEvents>(
         args: Required<{
             eventName: TEventName;
-            data: TEvents[TEventName];
+            data: TEvents[TEventName] | TDeepReadonly<TEvents[TEventName]>;
         }>
     ) {
+        const { eventName, data } = args;
+        const listeners = this._eventListeners[eventName];
+
+        if (!listeners || listeners.size < 1) {
+            return;
+        }
+
+        const readonlyData = deepFreeze(data) as TDeepReadonly<
+            TEvents[TEventName]
+        >;
+
+        for (const listener of [...listeners.keys()]) {
+            this.#callListener(listener, readonlyData);
+        }
+    }
+
+    /**
+     * Call a listener without letting its failure affect the other ones
+     */
+    #callListener<T>(listener: (args: T) => any, data: T) {
         try {
-            const { eventName, data } = args;
+            const result = listener(data);
 
-            const listeners = this._eventListeners[eventName];
-
-            if (!listeners) {
-                return;
+            if (
+                typeof result === "object" &&
+                result !== null &&
+                typeof result.then === "function"
+            ) {
+                Promise.resolve(result).catch(() => {});
             }
-
-            const entries = listeners.entries();
-            const keys: Array<(args: TEvents[TEventName]) => any> = [];
-
-            for (const [key] of entries) {
-                keys.push(key);
-            }
-
-            Promise.allSettled(keys.map((key) => key(data)));
         } catch (error) {
             console.error(error);
         }
@@ -263,7 +280,9 @@ export class EventBus<
         return this.#readonlyState;
     }
 
-    get $writableState() {
-        return this.#writableState;
+    get $writableState(): TDeepWritable<TState> {
+        return (this.#writableState ??= deepWritable(
+            this.#readonlyState
+        ) as TDeepWritable<TState>);
     }
 }

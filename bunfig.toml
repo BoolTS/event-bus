@@ -1,0 +1,13 @@
+[fmt]
+bracketSameLine = true
+bracketSpacing = true
+htmlWhitespaceSensitivity = "ignore"
+ignorePatterns = ["dist/"]
+printWidth = 80
+quoteProps = "as-needed"
+semi = true
+singleAttributePerLine = false
+singleQuote = false
+sortImports = true
+tabWidth = 4
+trailingComma = "none"

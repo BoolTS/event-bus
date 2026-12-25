@@ -4,9 +4,8 @@
         "url": "https://github.com/BoolTS/event-bus/issues"
     },
     "devDependencies": {
-        "@types/bun": "latest",
-        "prettier": "^3.8.1",
-        "typescript": "^5.9.3"
+        "@types/bun": "^1.5.0",
+        "typescript": "^7.1.2"
     },
     "files": [
         "./dist",
@@ -33,10 +32,11 @@
         "url": "git+https://github.com/BoolTS/event-bus.git"
     },
     "scripts": {
+        "benchmark": "bun run ./benchmarks/index.ts",
         "build": "tsc --noEmit && bun run ./app.build.ts && tsc --emitDeclarationOnly",
-        "format": "prettier \"./src/**/*.ts\" --write",
+        "fmt": "bun fmt \"./**/*.ts\"",
         "test": "bun --hot run __test/index.ts"
     },
     "types": "./dist/index.d.ts",
-    "version": "1.0.2"
+    "version": "2.0.0"
 }

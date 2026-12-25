@@ -1,5 +1,6 @@
-import { build } from "bun";
 import { rm } from "node:fs/promises";
+
+import { build } from "bun";
 
 (async () => {
     const currentDir = import.meta.dir;
